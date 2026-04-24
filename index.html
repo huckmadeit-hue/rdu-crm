@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comcast Business — RDU Territory CRM</title>
+<style>
+  :root {
+    --navy:#1C3557; --blue:#2E6DA4; --cyan:#00A3E0; --red:#C0392B;
+    --green:#1E7145; --gold:#F5A623; --bg:#F0F4F8; --card:#FFFFFF;
+    --border:#DDE3EA; --text:#1A1A2E; --muted:#6B7A8D; --sidebar-w:264px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;}
+
+  /* Sidebar */
+  #sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--navy);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;overflow-y:auto;}
+  .sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.1);}
+  .sb-logo .brand{font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;}
+  .sb-logo .title{font-size:15px;font-weight:700;margin-top:3px;}
+  .sb-logo .ae{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;}
+  .sb-logo .snap{font-size:10px;color:rgba(255,255,255,.3);margin-top:4px;font-style:italic;}
+  .sb-sec{padding:12px 16px 4px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,.3);text-transform:uppercase;}
+  .fb{display:flex;align-items:center;gap:8px;width:100%;padding:7px 16px;background:none;border:none;color:rgba(255,255,255,.72);cursor:pointer;font-size:13px;text-align:left;transition:all .15s;}
+  .fb:hover{background:rgba(255,255,255,.07);color:#fff;}
+  .fb.active{background:rgba(0,163,224,.2);color:var(--cyan);font-weight:600;}
+  .fb .cnt{margin-left:auto;background:rgba(255,255,255,.12);border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700;}
+  .fb.active .cnt{background:var(--cyan);color:var(--navy);}
+  .tdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  hr.sd{border:none;border-top:1px solid rgba(255,255,255,.08);margin:6px 0;}
+  .pbox{margin:10px 12px 14px;background:rgba(0,0,0,.2);border-radius:8px;padding:10px 12px;}
+  .pbox .pt{font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.35);text-transform:uppercase;margin-bottom:8px;}
+  .prow{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+  .prow .pl{font-size:11px;color:rgba(255,255,255,.55);}
+  .prow .pv{font-size:13px;font-weight:700;color:#fff;}
+  .prow .pv.g{color:#5DD891;} .prow .pv.gold{color:var(--gold);}
+
+  /* Main */
+  #main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+  /* Topbar */
+  #topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 22px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;flex-wrap:wrap;}
+  #search{flex:1;min-width:200px;max-width:360px;padding:8px 14px 8px 34px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7A8D' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 9px center;outline:none;transition:border .15s;}
+  #search:focus{border-color:var(--cyan);background-color:#fff;}
+  .ss{padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--bg);cursor:pointer;outline:none;color:var(--text);}
+  #ri{font-size:12px;color:var(--muted);white-space:nowrap;}
+  .vt{display:flex;gap:2px;margin-left:auto;}
+  .vb{padding:7px 10px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;}
+  .vb:first-child{border-radius:6px 0 0 6px;} .vb:last-child{border-radius:0 6px 6px 0;}
+  .vb.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .export-btn{padding:7px 14px;background:var(--cyan);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s;}
+  .export-btn:hover{background:var(--blue);}
+
+  /* KPI */
+  #kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border-bottom:1px solid var(--border);}
+  .kc{background:var(--card);padding:14px 16px;text-align:center;}
+  .kv{font-size:22px;font-weight:700;color:var(--navy);}
+  .kl{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.5px;}
+
+  /* Content */
+  #content{padding:18px 22px;flex:1;}
+
+  /* Cards */
+  #cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
+  .pc{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:box-shadow .2s,transform .15s;cursor:pointer;}
+  .pc:hover{box-shadow:0 4px 20px rgba(0,0,0,.1);transform:translateY(-1px);}
+  .ch{padding:12px 14px 10px;display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border);}
+  .cr{font-size:11px;color:var(--muted);font-weight:700;min-width:22px;padding-top:2px;}
+  .ci{flex:1;}
+  .cc{font-size:15px;font-weight:700;color:var(--navy);}
+  .cin{font-size:12px;color:var(--muted);margin-top:1px;}
+  .csb{background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+  .cb{padding:10px 14px;}
+  .crow{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px;font-size:12px;}
+  .crow .ic{color:var(--muted);flex-shrink:0;margin-top:1px;}
+  .crow .v{color:var(--text);}
+  .crow .v.tr{color:var(--muted);font-style:italic;line-height:1.4;}
+  .cf{padding:9px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .tb{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px;}
+  .t1{background:#FFEAEA;color:var(--red);} .t2{background:#FFF3E0;color:#E65100;}
+  .t3{background:#FFF8E1;color:#F57F17;} .t4{background:#F3F8FF;color:var(--blue);}
+  .ss2{padding:4px 7px;border:1px solid var(--border);border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;outline:none;background:var(--bg);color:var(--text);}
+  .mrrt{font-size:11px;color:var(--green);font-weight:700;}
+
+  /* Table */
+  #tv{display:none;}
+  .pt2{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+  .pt2 th{background:var(--navy);color:#fff;text-align:left;padding:10px 12px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;cursor:pointer;}
+  .pt2 th:hover{background:var(--blue);}
+  .pt2 td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+  .pt2 tr:last-child td{border-bottom:none;}
+  .pt2 tr:hover td{background:var(--bg);}
+  .pt2 tr{cursor:pointer;}
+  .tco{font-weight:700;color:var(--navy);}
+  .tcd{font-size:12px;color:var(--muted);margin-top:1px;}
+
+  /* Detail panel */
+  #ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:flex-start;justify-content:flex-end;}
+  #ov.open{display:flex;}
+  #dp{width:510px;max-width:95vw;height:100vh;background:var(--card);display:flex;flex-direction:column;box-shadow:-4px 0 30px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s ease;overflow:hidden;}
+  #ov.open #dp{transform:translateX(0);}
+  .dph{background:var(--navy);color:#fff;padding:18px 22px;display:flex;align-items:flex-start;gap:10px;}
+  .dphi{flex:1;}
+  .dpco{font-size:20px;font-weight:700;}
+  .dpin{font-size:12px;color:rgba(255,255,255,.55);margin-top:2px;}
+  .dpcl{background:rgba(255,255,255,.1);border:none;color:#fff;cursor:pointer;width:30px;height:30px;border-radius:6px;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s;}
+  .dpcl:hover{background:rgba(255,255,255,.2);}
+  .dpb{flex:1;overflow-y:auto;padding:18px 22px;}
+  .dpst{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:5px;margin:16px 0 10px;}
+  .dpst:first-child{margin-top:0;}
+  .dpr{display:flex;gap:8px;margin-bottom:9px;align-items:flex-start;}
+  .dpi{color:var(--muted);flex-shrink:0;margin-top:1px;}
+  .dplb{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+  .dpvl{font-size:13px;color:var(--text);margin-top:1px;line-height:1.5;}
+  .dpvl a{color:var(--blue);text-decoration:none;}
+  .dpvl a:hover{text-decoration:underline;}
+  .sols{display:flex;gap:7px;flex-wrap:wrap;}
+  .stag{background:#EBF5FB;color:var(--blue);border:1px solid #BEE1F0;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:600;}
+  .dpss{padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;outline:none;background:var(--bg);color:var(--text);width:100%;}
+  .dpss:focus{border-color:var(--cyan);}
+  .te{border:1px solid var(--border);border-radius:6px;padding:9px 11px;margin-bottom:7px;background:var(--bg);position:relative;}
+  .td2{font-size:11px;font-weight:700;color:var(--muted);}
+  .tt{font-size:13px;color:var(--text);margin-top:2px;line-height:1.5;}
+  .tdl{position:absolute;top:7px;right:7px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0 3px;}
+  .tdl:hover{color:var(--red);}
+  .ata{display:flex;flex-direction:column;gap:7px;margin-top:4px;}
+  .ati{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;resize:vertical;min-height:68px;outline:none;transition:border .15s;}
+  .ati:focus{border-color:var(--cyan);}
+  .atb{align-self:flex-end;padding:6px 16px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;}
+  .atb:hover{background:var(--navy);}
+  .nta{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;resize:vertical;min-height:80px;outline:none;transition:border .15s;color:var(--text);}
+  .nta:focus{border-color:var(--cyan);}
+  .nsb{margin-top:5px;padding:5px 14px;background:var(--green);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;}
+  .nsb:hover{background:#165a38;}
+  .nsv{font-size:11px;color:var(--green);margin-left:7px;opacity:0;transition:opacity .3s;}
+  .empty{text-align:center;padding:50px 20px;color:var(--muted);}
+  .empty .ei{font-size:36px;margin-bottom:10px;}
+
+  /* Banner */
+  #banner{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:10px 22px;display:flex;align-items:center;gap:12px;font-size:12px;}
+  #banner .snap-info{flex:1;}
+  #banner strong{color:var(--cyan);}
+  #banner .snap-date{color:rgba(255,255,255,.6);}
+
+  ::-webkit-scrollbar{width:5px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+  /* Status colors */
+  .s-Target{color:var(--blue);} .s-Active{color:var(--green);} .s-Prospect{color:var(--muted);}
+  .s-Proposal{color:var(--gold);} .s-Negotiating{color:#E65100;}
+  .s-Won{color:var(--green);font-weight:700;} .s-Lost{color:var(--red);} .s-Stalled{color:var(--muted);}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="brand">Comcast Business</div>
+    <div class="title">RDU Territory CRM</div>
+    <div class="ae">Alex Huckabee · Enterprise AE</div>
+    <div class="snap">Off-Net Growth Territory · 2026</div>
+  </div>
+
+  <div class="sb-sec">Views</div>
+  <button class="fb active" onclick="setFilter('all')" id="filter-all">📋 All Accounts <span class="cnt" id="cnt-all">26</span></button>
+  <button class="fb" onclick="setFilter('status-Active')" id="filter-status-Active"><span style="color:#5DD891">●</span> Active <span class="cnt" id="cnt-active">0</span></button>
+  <button class="fb" onclick="setFilter('status-Proposal Sent')" id="filter-status-Proposal Sent"><span style="color:var(--gold)">●</span> Proposal Sent <span class="cnt" id="cnt-proposal">0</span></button>
+  <button class="fb" onclick="setFilter('status-Negotiating')" id="filter-status-Negotiating"><span style="color:#E65100">●</span> Negotiating <span class="cnt" id="cnt-neg">0</span></button>
+  <button class="fb" onclick="setFilter('status-Closed Won')" id="filter-status-Closed Won"><span style="color:var(--green)">●</span> Closed Won <span class="cnt" id="cnt-won">0</span></button>
+
+  <hr class="sd">
+  <div class="sb-sec">By Tier</div>
+  <button class="fb" onclick="setFilter('tier-1')" id="filter-tier-1"><span class="tdot" style="background:#C0392B"></span> Tier 1 <span class="cnt" id="cnt-t1">0</span></button>
+  <button class="fb" onclick="setFilter('tier-2')" id="filter-tier-2"><span class="tdot" style="background:#E65100"></span> Tier 2 <span class="cnt" id="cnt-t2">0</span></button>
+  <button class="fb" onclick="setFilter('tier-3')" id="filter-tier-3"><span class="tdot" style="background:#F57F17"></span> Tier 3 <span class="cnt" id="cnt-t3">0</span></button>
+  <button class="fb" onclick="setFilter('tier-4')" id="filter-tier-4"><span class="tdot" style="background:#2E6DA4"></span> Tier 4 <span class="cnt" id="cnt-t4">0</span></button>
+
+  <hr class="sd">
+  <div class="sb-sec">By Vertical</div>
+  <button class="fb" onclick="setFilter('v-Life Sciences')" id="filter-v-Life Sciences">🧬 Life Sciences <span class="cnt" id="cnt-ls">0</span></button>
+  <button class="fb" onclick="setFilter('v-Financial')" id="filter-v-Financial">🏦 Financial <span class="cnt" id="cnt-fin">0</span></button>
+  <button class="fb" onclick="setFilter('v-Healthcare')" id="filter-v-Healthcare">🏥 Healthcare <span class="cnt" id="cnt-hc">0</span></button>
+  <button class="fb" onclick="setFilter('v-Technology')" id="filter-v-Technology">💻 Technology <span class="cnt" id="cnt-tech">0</span></button>
+  <button class="fb" onclick="setFilter('v-Other')" id="filter-v-Other">🏢 Other <span class="cnt" id="cnt-oth">0</span></button>
+
+  <hr class="sd">
+  <div class="sb-sec">Cluster</div>
+  <button class="fb" onclick="setFilter('cl-Holly Springs')" id="filter-cl-Holly Springs">🌿 Holly Springs</button>
+  <button class="fb" onclick="setFilter('cl-Imperial Tower')" id="filter-cl-Imperial Tower">🏢 Imperial Tower</button>
+  <button class="fb" onclick="setFilter('cl-RTP')" id="filter-cl-RTP">🔬 RTP</button>
+  <button class="fb" onclick="setFilter('cl-Iron Works')" id="filter-cl-Iron Works">⚒️ Iron Works</button>
+
+  <div class="pbox">
+    <div class="pt">Pipeline</div>
+    <div class="prow"><span class="pl">Total MRR</span><span class="pv" id="p-tot">—</span></div>
+    <div class="prow"><span class="pl">Active MRR</span><span class="pv g" id="p-act">—</span></div>
+    <div class="prow"><span class="pl">Won MRR</span><span class="pv gold" id="p-won">—</span></div>
+    <div class="prow"><span class="pl">Accounts</span><span class="pv" id="p-cnt">26</span></div>
+  </div>
+</nav>
+
+<div id="main">
+  <div id="banner">
+    <div class="snap-info">
+      <strong>Alex Huckabee · Comcast Business Enterprise · RDU Territory</strong>
+      <span class="snap-date"> · Snapshot: <span id="snap-date-display"></span></span>
+    </div>
+    <button class="export-btn" onclick="exportSnapshot()">⬇ Export Updated Snapshot</button>
+  </div>
+
+  <div id="topbar">
+    <input id="search" type="text" placeholder="Search companies, contacts, locations, solutions..." oninput="renderAll()">
+    <select class="ss" onchange="renderAll()" id="sort-sel">
+      <option value="score">Sort: Priority Score</option>
+      <option value="mrr">Sort: Est. MRR</option>
+      <option value="close">Sort: Close Window</option>
+      <option value="alpha">Sort: A–Z</option>
+    </select>
+    <span id="ri"></span>
+    <div class="vt">
+      <button class="vb active" id="vb-cards" onclick="switchView('cards')">⊞ Cards</button>
+      <button class="vb" id="vb-table" onclick="switchView('table')">☰ Table</button>
+    </div>
+  </div>
+
+  <div id="kpi">
+    <div class="kc"><div class="kv" id="k-total">26</div><div class="kl">Accounts Shown</div></div>
+    <div class="kc"><div class="kv" id="k-active" style="color:var(--green)">0</div><div class="kl">Active</div></div>
+    <div class="kc"><div class="kv" id="k-pipe" style="color:var(--blue)">$0K</div><div class="kl">Pipeline MRR</div></div>
+    <div class="kc"><div class="kv" id="k-won" style="color:var(--gold)">$0K</div><div class="kl">Closed Won MRR</div></div>
+    <div class="kc"><div class="kv" id="k-touches" style="color:var(--cyan)">0</div><div class="kl">Touches Logged</div></div>
+  </div>
+
+  <div id="content">
+    <div id="cg"></div>
+    <div id="tv"><table class="pt2"><thead><tr>
+      <th>#</th><th>Company</th><th>Decision Maker</th><th>Location</th>
+      <th>Primary Solution</th><th>MRR ($K)</th><th>Close</th><th>Status</th><th>Touches</th>
+    </tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</div>
+
+<div id="ov" onclick="closeOv(event)">
+  <div id="dp">
+    <div class="dph">
+      <div class="dphi">
+        <div class="dpco" id="dp-co">—</div>
+        <div class="dpin" id="dp-in">—</div>
+      </div>
+      <button class="dpcl" onclick="closePanel()">✕</button>
+    </div>
+    <div class="dpb" id="dp-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── SNAPSHOT DATA ────────────────────────────────────────────────────────────
+// This object is baked in at export time. Anyone opening this URL sees this state.
+// To update what others see: make your changes, click "Export Updated Snapshot",
+// then re-upload index.html to GitHub.
+const SNAPSHOT_DATE = "April 24, 2026";
+const SNAPSHOT_STATE = {
+  "Amgen":{"status":"Target","notes":"PRIORITY: First-mover advantage. Greenfield site. 370 new jobs. Multiple diverse fiber paths needed.","touches":[]},
+  "Genentech":{"status":"Active","notes":"PRIORITY: First East Coast production site. Digital twin + real-time sensor monitoring. $13.1M govt incentive = connectivity compliance reporting required.","touches":[]},
+  "Novartis":{"status":"Target","notes":"Multi-site = SD-WAN play. 3 locations = strong MRR. Global company needs NC↔Global connectivity.","touches":[]},
+  "Barclays US":{"status":"Target","notes":"1,500 jobs. Financial compliance = high-security needs. Innovation Tech Center = cloud connectivity critical.","touches":[]},
+  "Blue Cross NC":{"status":"Target","notes":"3,000 employees = massive WiFi + backhaul need. HIPAA = managed security upsell. Tower build = greenfield.","touches":[]},
+  "Eli Lilly":{"status":"Target","notes":"Largest pharma manufacturing expansion. IT contact more likely VP Infrastructure. Cloud-integrated supply chain.","touches":[]},
+  "WakeMed Rezilient":{"status":"Active","notes":"STRATEGIC MULTIPLIER: Win initial 4 clinics → preferred provider for entire corporate telehealth network rollout across Triangle.","touches":[]},
+  "Aspida Financial":{"status":"Active","notes":"Anchor tenant at Imperial Tower. Cloud-based insurance platform scaling. 1,000 employees. Move-in late 2026 = window closing.","touches":[]},
+  "Fujifilm Diosynth":{"status":"Target","notes":"CDMO model = constant data transfer for regulatory compliance. Low downtime tolerance.","touches":[]},
+  "Biogen":{"status":"Target","notes":"30-year RTP tenant doing full tech overhaul. Legacy copper→fiber upgrade. Displace incumbent during modernization window.","touches":[]},
+  "McKinsey & Company":{"status":"Active","notes":"Global consulting = high-security, low-latency access to global systems. SASE is perfect fit for hybrid workforce.","touches":[]},
+  "Genesys":{"status":"Target","notes":"Business model 100% dependent on low-latency connectivity. AI platform = ultra-low latency requirement.","touches":[]},
+  "K&L Gates":{"status":"Target","notes":"Serves FDA regulatory, healthcare, financial clients = stringent data retention. Consolidating from legacy offices = fresh start.","touches":[]},
+  "Robinson Bradshaw":{"status":"Active","notes":"Regional firm consolidating = natural technology refresh. Client privileged data = high security mandate. Imperial Tower = same building as Aspida + Victra.","touches":[]},
+  "Victra":{"status":"Target","notes":"Largest Verizon authorized retailer = 1,500+ stores. HQ connectivity + national footprint SD-WAN management.","touches":[]},
+  "Omni Raleigh Hotel":{"status":"Target","notes":"Build right from ground up. Convention hotel = thousands of concurrent devices. Pre-wire = 5-yr lock-in.","touches":[]},
+  "Peak Rehab Hospital":{"status":"Target","notes":"New construction. Joint venture = multiple procurement pathways. Orthopedic imaging = high bandwidth.","touches":[]},
+  "Bandwidth Inc.":{"status":"Target","notes":"Cloud comms company = extreme uptime requirement. Skip basics, go straight to SLA conversation.","touches":[]},
+  "Energizer Holdings":{"status":"Target","notes":"HQ relocation = 100% technology refresh. No incumbent advantage. Manufacturing = need for OT network security.","touches":[]},
+  "Audemars Piguet":{"status":"Active","notes":"Swiss HQ connectivity = international private line play. Service center = secure client data.","touches":[]},
+  "Prologis":{"status":"Prospect","notes":"Global logistics = cloud connectivity. New office = fresh opportunity.","touches":[]},
+  "Cushman & Wakefield":{"status":"Prospect","notes":"CRE firm = useful relationship for future lead gen. They manage multiple Triangle properties.","touches":[]},
+  "Sokal":{"status":"Prospect","notes":"Video production = symmetric bandwidth is the differentiator. Easy sell with right product.","touches":[]},
+  "IPS Engineering":{"status":"Prospect","notes":"Life science firm designing the very plants CB wants to connect. Win IPS = network of referrals.","touches":[]},
+  "Arhaus":{"status":"Prospect","notes":"Smaller opportunity but fast close. Luxury retail = premium experience expectations for in-store WiFi.","touches":[]},
+  "Edgewater Ventures":{"status":"Prospect","notes":"Developer relationship = source of future pre-provisioning opportunities across Triangle projects.","touches":[]}
+};
+
+// ─── RAW PROSPECT DATA ────────────────────────────────────────────────────────
+const RAW = [
+  {tier:1,score:95,company:"Amgen",industry:"Biotech/Life Sci",dm:"Scott Skellenger",title:"SVP & CIO",email:"scott.skellenger@amgen.com",li:"https://linkedin.com/in/scottskellenger",loc:"Holly Springs, NC",trigger:"$1.57B biomanufacturing campus — new construction, off-net greenfield",sol1:"Dedicated Fiber (10G-100G)",sol2:"SD-WAN + Managed Security",mrr:85,contract:"5-yr",close:"Q3 2026",nextAction:"Schedule site walk during construction phase"},
+  {tier:1,score:94,company:"Genentech",industry:"Pharma/Life Sci",dm:"Ashley Magargee",title:"CEO (NC Site)",email:"amagargee@gene.com",li:"https://linkedin.com/in/ashleymagargee",loc:"Holly Springs, NC",trigger:"700K SF facility, doubled investment Feb 2026, obesity drug production",sol1:"Dedicated Fiber (Redundant)",sol2:"IoT/Telemetry + Cloud Connectivity",mrr:95,contract:"5-yr",close:"Q2 2026",nextAction:"Contact during construction — reach project GC for intro"},
+  {tier:1,score:91,company:"Novartis",industry:"Biotech",dm:"Bernd Bucher",title:"Global CIO",email:"bernd.bucher@novartis.com",li:"https://linkedin.com/in/berndbucher",loc:"RTP (Multi-site, NC)",trigger:"$771M expansion across 3 RTP sites — groundbreaking completed",sol1:"Multi-Site SD-WAN",sol2:"Private Line / Dedicated Fiber",mrr:72,contract:"5-yr",close:"Q3 2026",nextAction:"Research current provider — propose multi-site SD-WAN"},
+  {tier:1,score:89,company:"Barclays US",industry:"Banking/FinServ",dm:"Joseph Jessup",title:"Head of Digital & Technology",email:"joseph.jessup@barclays.com",li:"https://linkedin.com/in/josephjessup",loc:"North Hills, Raleigh, NC",trigger:"Relocating Americas HQ to 30-acre campus with Innovation & Technology Center",sol1:"Dedicated Internet + Private Line",sol2:"Managed Security (MDR/EDR)",mrr:110,contract:"5-yr",close:"Q4 2026",nextAction:"Engage Drawbridge Realty for building intro"},
+  {tier:1,score:88,company:"Blue Cross NC",industry:"Healthcare/Ins",dm:"Jo Abernathy",title:"CIO",email:"jabernathy@bcbsnc.com",li:"https://linkedin.com/in/joabernathy",loc:"Raleigh, NC (New Tower)",trigger:"Centralizing 3,000 staff into single new headquarters tower",sol1:"Dedicated Fiber + Managed WiFi",sol2:"Cloud Security + HIPAA Compliance",mrr:68,contract:"5-yr",close:"Q1 2027",nextAction:"Identify tower developer — pre-provision pitch"},
+  {tier:2,score:84,company:"Eli Lilly",industry:"Pharma",dm:"David Ricks",title:"CEO",email:"dricks@lilly.com",li:"https://linkedin.com/in/davidricks",loc:"RTP, NC",trigger:"Executing nation's largest pharma manufacturing expansion at RTP",sol1:"High-Bandwidth Fiber (100G)",sol2:"Redundant Paths + 24/7 SLA",mrr:88,contract:"5-yr",close:"Q2 2026",nextAction:"Engage local IT/Facilities director — CEO is champion, not buyer"},
+  {tier:2,score:83,company:"WakeMed Rezilient",industry:"Healthcare/Telehealth",dm:"Pete Marks",title:"VP & CIO",email:"pmarks@wakemed.org",li:"https://linkedin.com/in/petemarks",loc:"Cary/Clayton/Chapel Hill/N. Raleigh",trigger:"4 CloudClinics open Q1 2026 — expanding to corporate campuses 2026-2027",sol1:"HIPAA-Compliant Fiber + QoS",sol2:"Medical-Grade Video Backhaul",mrr:42,contract:"3-yr",close:"Q2 2026",nextAction:"Win the 4-clinic contract = preferred provider for full expansion"},
+  {tier:2,score:81,company:"Aspida Financial",industry:"Insurance/Fintech",dm:"Alex Seidita",title:"CIO",email:"aseidita@aspida.com",li:"https://linkedin.com/in/alexseidita",loc:"Imperial Tower, Durham, NC",trigger:"90K SF HQ relocation to top 3 floors of Imperial Tower — Q4 2026 move-in",sol1:"Dedicated Internet + Cloud Access",sol2:"Encrypted Private Line",mrr:38,contract:"3-yr",close:"Q2 2026",nextAction:"Contact now — decisions made 6-9 months pre-move"},
+  {tier:2,score:80,company:"Fujifilm Diosynth",industry:"Biotech/CDMO",dm:"Mike Tomasco",title:"CDIO",email:"mike.tomasco@fujifilm.com",li:"https://linkedin.com/in/miketomasco",loc:"RTP, NC",trigger:"Ramping large-scale cell culture manufacturing — 24/7 operations",sol1:"Redundant Dedicated Fiber",sol2:"SD-WAN + Network Security",mrr:55,contract:"5-yr",close:"Q3 2026",nextAction:"Research facility location — engage facilities/IT director"},
+  {tier:2,score:78,company:"Biogen",industry:"Biotech",dm:"Senior IT Director",title:"VP of IT Infrastructure",email:"it-procurement@biogen.com",li:"https://linkedin.com/company/biogen",loc:"RTP, NC (1M SF)",trigger:"$2B modernization of 280-acre RTP campus — Industry 4.0 retrofit",sol1:"10G→100G Circuit Upgrade",sol2:"Managed SD-WAN Multi-Site",mrr:125,contract:"5-yr",close:"Q3 2026",nextAction:"Identify incumbent provider and prepare displacement strategy"},
+  {tier:3,score:74,company:"McKinsey & Company",industry:"Consulting",dm:"Jacky Wright",title:"CTPO",email:"jacky.wright@mckinsey.com",li:"https://linkedin.com/in/jackywright",loc:"Raleigh Iron Works, Raleigh",trigger:"New Raleigh office at RIW — consulting firm with global data access needs",sol1:"Dedicated Internet (1-10G)",sol2:"Managed Security + SASE",mrr:22,contract:"3-yr",close:"Q2 2026",nextAction:"Reach out via RIW property management for warm intro"},
+  {tier:3,score:73,company:"Genesys",industry:"Cloud/AI Platform",dm:"Trevor Schulze",title:"CIO",email:"tschulze@genesys.com",li:"https://linkedin.com/in/trevorschulze",loc:"Horseshoe at Hub RTP",trigger:"First tenant at Horseshoe Hub RTP — cloud AI company, moved in March 2026",sol1:"Low-Latency Dedicated Fiber",sol2:"Redundant Paths + Cloud On-Ramp",mrr:28,contract:"3-yr",close:"Q3 2026",nextAction:"Engage now — company already occupied, current provider may be temporary"},
+  {tier:3,score:72,company:"K&L Gates",industry:"Legal Services",dm:"Bart Gabler",title:"CIO",email:"bart.gabler@klgates.com",li:"https://linkedin.com/in/bartgabler",loc:"Horseshoe at Hub RTP",trigger:"Relocating to 4th floor Horseshoe Hub RTP — 20K SF, collaborative space",sol1:"Managed Security + Dedicated Internet",sol2:"Private MPLS + DDoS Protection",mrr:24,contract:"3-yr",close:"Q3 2026",nextAction:"Pitch security-first solution — legal data compliance angle"},
+  {tier:3,score:71,company:"Robinson Bradshaw",industry:"Legal Services",dm:"Geoffrey S. Rhodes",title:"CTO",email:"grhodes@robinsonbradshaw.com",li:"https://linkedin.com/in/geoffreyrhodescto",loc:"Imperial Tower, Durham",trigger:"Consolidating Raleigh + Chapel Hill offices into single floor, Imperial Tower",sol1:"Dedicated Internet + Managed Security",sol2:"Redundant Fiber + SASE",mrr:26,contract:"3-yr",close:"Q4 2026",nextAction:"Pitch consolidated network for merged offices — security angle"},
+  {tier:3,score:70,company:"Victra",industry:"Retail/Wireless",dm:"Ben Jorgensen",title:"CIO",email:"bjorgensen@victra.com",li:"https://linkedin.com/in/benjorgensen",loc:"Imperial Tower, Durham",trigger:"Relocating HQ to 43K SF at Imperial Tower — country's largest Verizon retailer",sol1:"Dedicated Internet + SD-WAN",sol2:"Multi-Site Retail Connectivity",mrr:35,contract:"3-yr",close:"Q3 2026",nextAction:"Pitch HQ + national store footprint SD-WAN management"},
+  {tier:3,score:68,company:"Omni Raleigh Hotel",industry:"Hospitality",dm:"Robert Ambersley",title:"GM",email:"rambersley@omnihotels.com",li:"https://linkedin.com/in/robertambersley",loc:"Raleigh, NC (Downtown)",trigger:"29-story convention hotel, 600 rooms, 61K SF meeting space — breaking ground now",sol1:"Managed WiFi (Hospitality Grade)",sol2:"High-Capacity Backhaul + IoT",mrr:45,contract:"5-yr",close:"Q1 2027",nextAction:"Engage hotel developer/owner during construction — design-in phase"},
+  {tier:3,score:66,company:"Peak Rehab Hospital",industry:"Healthcare",dm:"IT Director (TBD)",title:"Director of IT",email:"it@peakrehabNC.com",li:"https://linkedin.com/company/peak-rehab",loc:"Apex, NC",trigger:"52-bed rehab hospital (Duke/WakeMed/Lifepoint JV) — new 60K SF facility",sol1:"Medical-Grade Fiber + HD WiFi",sol2:"HIPAA-Compliant Security",mrr:30,contract:"5-yr",close:"Q3 2026",nextAction:"Contact Duke Health / WakeMed procurement — JV relationship"},
+  {tier:3,score:65,company:"Bandwidth Inc.",industry:"Cloud Communications",dm:"Kade Ross",title:"CIO",email:"kross@bandwidth.com",li:"https://linkedin.com/in/kadeross",loc:"Raleigh, NC",trigger:"Scaling workforce — explicitly requires redundant fiber infrastructure",sol1:"Redundant Dedicated Fiber",sol2:"SD-WAN + Cloud On-Ramp",mrr:32,contract:"3-yr",close:"Q2 2026",nextAction:"Contact CIO directly — stated need for redundant fiber"},
+  {tier:3,score:63,company:"Energizer Holdings",industry:"Manufacturing",dm:"Dan McCarthy",title:"CIO",email:"dmccarthy@energizer.com",li:"https://linkedin.com/in/danmccarthy",loc:"Raleigh, NC (from St. Louis)",trigger:"Full HQ relocation from St. Louis to Raleigh — complete technology refresh",sol1:"Dedicated Internet + Managed SD-WAN",sol2:"SASE + Managed Security",mrr:40,contract:"3-yr",close:"Q4 2026",nextAction:"Engage during relocation planning phase — contact CIO pre-move"},
+  {tier:3,score:61,company:"Audemars Piguet",industry:"Luxury Retail",dm:"Eric Saracchi",title:"CDIO",email:"esaracchi@audemarspiguet.com",li:"https://linkedin.com/in/ericsaracchi",loc:"Raleigh Iron Works",trigger:"$22M NA Service Center — 63K SF, serves entire North America continent",sol1:"International Private Line (US↔Switzerland)",sol2:"HD Video Conferencing Backhaul",mrr:28,contract:"3-yr",close:"Q3 2026",nextAction:"Pitch Switzerland HQ connectivity + secure service workflows"},
+  {tier:4,score:55,company:"Prologis",industry:"Logistics/Industrial",dm:"Global IT Head",title:"VP IT",email:"realestate.it@prologis.com",li:"https://linkedin.com/company/prologis",loc:"Fenton, Cary NC",trigger:"New Fenton office — global leader opening regional office",sol1:"Dedicated Internet",sol2:"Managed WiFi",mrr:18,contract:"3-yr",close:"Q1 2027",nextAction:"Contact via Fenton property management"},
+  {tier:4,score:53,company:"Cushman & Wakefield",industry:"Commercial RE",dm:"Global IT Head",title:"Regional IT Director",email:"nc.it@cushwake.com",li:"https://linkedin.com/company/cushman-wakefield",loc:"Fenton, Cary NC",trigger:"New office lease signed at Fenton development",sol1:"Dedicated Internet",sol2:"Managed Security",mrr:16,contract:"3-yr",close:"Q1 2027",nextAction:"Contact via Fenton property management or building manager"},
+  {tier:4,score:51,company:"Sokal",industry:"Marketing/Advertising",dm:"Jason Jones",title:"CTO",email:"jjones@sokal.com",li:"https://linkedin.com/in/jasonjonescto",loc:"Raleigh Iron Works",trigger:"Anchor office tenant at RIW — explicitly requires high upload bandwidth for video",sol1:"Symmetric Fiber (High Upload)",sol2:"Dedicated Internet",mrr:14,contract:"3-yr",close:"Q2 2026",nextAction:"Cold outreach directly to CTO — simple ask, high upload need"},
+  {tier:4,score:49,company:"IPS Engineering",industry:"Life Sci Engineering",dm:"Project Lead",title:"IT/Facilities Director",email:"info@ipsdb.com",li:"https://linkedin.com/company/ips-integrated-project-services",loc:"Fenton, Cary NC",trigger:"Life science engineering firm with high data-transfer needs — new Fenton office",sol1:"High-Bandwidth Fiber",sol2:"Managed Security",mrr:15,contract:"3-yr",close:"Q2 2026",nextAction:"Cold outreach to facilities/IT — highlight life science expertise"},
+  {tier:4,score:45,company:"Arhaus",industry:"Luxury Retail",dm:"IT Director (TBD)",title:"Store IT Lead",email:"it@arhaus.com",li:"https://linkedin.com/company/arhaus",loc:"Fenton, Cary NC",trigger:"18K SF luxury furniture showroom at Fenton development",sol1:"Business Internet",sol2:"Managed WiFi",mrr:8,contract:"3-yr",close:"Q1 2027",nextAction:"Contact store opening coordinator — simple DI + WiFi"},
+  {tier:4,score:42,company:"Edgewater Ventures",industry:"Real Estate Dev.",dm:"Principal Lead",title:"Principal/Developer",email:"info@edgewaterventures.com",li:"https://linkedin.com/company/edgewater-ventures",loc:"Raleigh Iron Works",trigger:"Moving to RIW amenity district — developer relationship for future projects",sol1:"Dedicated Internet",sol2:"Building-wide Managed WiFi",mrr:12,contract:"3-yr",close:"Q2 2026",nextAction:"Build relationship — dev partner for future off-net provisioning"},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const LS_KEY = 'cbiz_rdu_v2';
+let state = {};
+
+function loadState() {
+  // Start from the baked-in snapshot, then overlay any localStorage changes
+  state = JSON.parse(JSON.stringify(SNAPSHOT_STATE));
+  try {
+    const local = JSON.parse(localStorage.getItem(LS_KEY));
+    if (local) Object.assign(state, local);
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function getAS(company) {
+  if (!state[company]) state[company] = { status: 'Target', notes: '', touches: [] };
+  return state[company];
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function vertOf(ind) {
+  const i = ind.toLowerCase();
+  if (i.includes('biotech')||i.includes('pharma')||i.includes('life sci')||i.includes('cdmo')) return 'Life Sciences';
+  if (i.includes('banking')||i.includes('finserv')||i.includes('insurance')||i.includes('fintech')) return 'Financial';
+  if (i.includes('health')||i.includes('telehealth')) return 'Healthcare';
+  if (i.includes('cloud')||i.includes('tech')||i.includes('comms')||i.includes('platform')||i.includes('ai')) return 'Technology';
+  return 'Other';
+}
+function clOf(loc) {
+  const l = loc.toLowerCase();
+  if (l.includes('holly springs')) return 'Holly Springs';
+  if (l.includes('imperial tower')) return 'Imperial Tower';
+  if (l.includes('rtp')||l.includes('horseshoe')) return 'RTP';
+  if (l.includes('iron works')) return 'Iron Works';
+  return null;
+}
+function tcls(t) { return ['','t1','t2','t3','t4'][t]; }
+function tlbl(t) { return ['','🔴 T1','🟠 T2','🟡 T3','🔵 T4'][t]; }
+function cwOrd(q) { return {'Q1 2026':1,'Q2 2026':2,'Q3 2026':3,'Q4 2026':4,'Q1 2027':5,'Q2 2027':6}[q]||99; }
+const STATUSES = ['Target','Active','Proposal Sent','Negotiating','Closed Won','Closed Lost','Stalled','Prospect'];
+function scls(s) {
+  return {'Target':'s-Target','Active':'s-Active','Prospect':'s-Prospect','Proposal Sent':'s-Proposal',
+    'Negotiating':'s-Negotiating','Closed Won':'s-Won','Closed Lost':'s-Lost','Stalled':'s-Stalled'}[s]||'s-Target';
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+let curFilter = 'all', curView = 'cards', curDetail = null;
+
+// ─── FILTER / SORT ────────────────────────────────────────────────────────────
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const srt = document.getElementById('sort-sel').value;
+  let list = RAW.filter(r => {
+    const st = getAS(r.company), v = vertOf(r.industry), cl = clOf(r.loc);
+    if (curFilter==='all') return true;
+    if (curFilter.startsWith('tier-')) return r.tier===+curFilter.split('-')[1];
+    if (curFilter.startsWith('status-')) return st.status===curFilter.replace('status-','');
+    if (curFilter.startsWith('v-')) return v===curFilter.replace('v-','');
+    if (curFilter.startsWith('cl-')) return cl===curFilter.replace('cl-','');
+    return true;
+  }).filter(r => {
+    if (!q) return true;
+    const st = getAS(r.company);
+    return [r.company,r.dm,r.industry,r.loc,r.trigger,r.sol1,r.sol2,st.status,st.notes].some(v=>v&&v.toLowerCase().includes(q));
+  });
+  list.sort((a,b)=>{
+    if(srt==='score') return b.score-a.score;
+    if(srt==='mrr') return b.mrr-a.mrr;
+    if(srt==='close') return cwOrd(a.close)-cwOrd(b.close);
+    if(srt==='alpha') return a.company.localeCompare(b.company);
+    return 0;
+  });
+  return list;
+}
+
+// ─── SIDEBAR COUNTS ───────────────────────────────────────────────────────────
+function updateSidebar() {
+  const c={t1:0,t2:0,t3:0,t4:0,ls:0,fin:0,hc:0,tech:0,oth:0,active:0,proposal:0,neg:0,won:0};
+  let tot=0, actMRR=0, wonMRR=0;
+  RAW.forEach(r=>{
+    const st=getAS(r.company), v=vertOf(r.industry);
+    if(r.tier===1)c.t1++; if(r.tier===2)c.t2++; if(r.tier===3)c.t3++; if(r.tier===4)c.t4++;
+    if(v==='Life Sciences')c.ls++; if(v==='Financial')c.fin++;
+    if(v==='Healthcare')c.hc++; if(v==='Technology')c.tech++; if(v==='Other')c.oth++;
+    if(st.status==='Active'){c.active++;actMRR+=r.mrr;}
+    if(st.status==='Proposal Sent')c.proposal++;
+    if(st.status==='Negotiating')c.neg++;
+    if(st.status==='Closed Won'){c.won++;wonMRR+=r.mrr;}
+    tot+=r.mrr;
+  });
+  const ids={t1:'cnt-t1',t2:'cnt-t2',t3:'cnt-t3',t4:'cnt-t4',ls:'cnt-ls',fin:'cnt-fin',hc:'cnt-hc',tech:'cnt-tech',oth:'cnt-oth'};
+  Object.entries(ids).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.textContent=c[k];});
+  document.getElementById('cnt-all').textContent=RAW.length;
+  document.getElementById('cnt-active').textContent=c.active;
+  document.getElementById('cnt-proposal').textContent=c.proposal;
+  document.getElementById('cnt-neg').textContent=c.neg;
+  document.getElementById('cnt-won').textContent=c.won;
+  document.getElementById('p-tot').textContent='$'+tot+'K';
+  document.getElementById('p-act').textContent='$'+actMRR+'K';
+  document.getElementById('p-won').textContent='$'+wonMRR+'K';
+  document.getElementById('p-cnt').textContent=RAW.length;
+}
+
+// ─── KPI ──────────────────────────────────────────────────────────────────────
+function updateKPI(list) {
+  const act=list.filter(r=>getAS(r.company).status==='Active').length;
+  const pipe=list.reduce((s,r)=>getAS(r.company).status!=='Closed Lost'?s+r.mrr:s,0);
+  const won=RAW.reduce((s,r)=>getAS(r.company).status==='Closed Won'?s+r.mrr:s,0);
+  const touches=RAW.reduce((s,r)=>s+(getAS(r.company).touches||[]).length,0);
+  document.getElementById('k-total').textContent=list.length;
+  document.getElementById('k-active').textContent=act;
+  document.getElementById('k-pipe').textContent='$'+pipe+'K';
+  document.getElementById('k-won').textContent='$'+won+'K';
+  document.getElementById('k-touches').textContent=touches;
+}
+
+// ─── STATUS CHANGE ────────────────────────────────────────────────────────────
+function onSC(company, val) {
+  getAS(company).status=val; saveState(); updateSidebar(); updateKPI(getFiltered());
+}
+
+// ─── RENDER CARDS ─────────────────────────────────────────────────────────────
+function renderCards(list) {
+  const g=document.getElementById('cg');
+  if(!list.length){g.innerHTML='<div class="empty"><div class="ei">🔍</div><p>No accounts match your filters.</p></div>';return;}
+  g.innerHTML=list.map((r,i)=>{
+    const st=getAS(r.company);
+    const opts=STATUSES.map(s=>`<option${s===st.status?' selected':''}>${s}</option>`).join('');
+    return `<div class="pc" onclick="openDetail('${esc(r.company)}')">
+      <div class="ch">
+        <div class="cr">#${i+1}</div>
+        <div class="ci"><div class="cc">${r.company}</div><div class="cin">${r.industry}</div></div>
+        <div class="csb">${r.score}</div>
+      </div>
+      <div class="cb">
+        <div class="crow"><span class="ic">👤</span><span class="v">${r.dm} · ${r.title}</span></div>
+        <div class="crow"><span class="ic">📍</span><span class="v">${r.loc}</span></div>
+        <div class="crow"><span class="ic">⚡</span><span class="v tr">${r.trigger}</span></div>
+        <div class="crow"><span class="ic">📡</span><span class="v">${r.sol1}</span></div>
+      </div>
+      <div class="cf">
+        <span class="tb ${tcls(r.tier)}">${tlbl(r.tier)}</span>
+        <span class="mrrt">$${r.mrr}K · ${r.contract}</span>
+        <span style="font-size:11px;color:var(--muted)">${r.close}</span>
+        <select class="ss2 ${scls(st.status)}" onclick="event.stopPropagation()"
+          onchange="event.stopPropagation();onSC('${esc(r.company)}',this.value);this.className='ss2 '+scls(this.value)">${opts}</select>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── RENDER TABLE ─────────────────────────────────────────────────────────────
+function renderTable(list) {
+  const tb=document.getElementById('tb');
+  if(!list.length){tb.innerHTML='<tr><td colspan="9" class="empty"><div class="ei">🔍</div><p>No accounts match.</p></td></tr>';return;}
+  tb.innerHTML=list.map((r,i)=>{
+    const st=getAS(r.company);
+    const opts=STATUSES.map(s=>`<option${s===st.status?' selected':''}>${s}</option>`).join('');
+    const t=(st.touches||[]).length;
+    return `<tr onclick="openDetail('${esc(r.company)}')">
+      <td><span class="tb ${tcls(r.tier)}">#${i+1}</span></td>
+      <td><div class="tco">${r.company}</div><div class="tcd">${r.industry}</div></td>
+      <td><div>${r.dm}</div><div class="tcd">${r.title}</div></td>
+      <td style="font-size:12px">${r.loc}</td>
+      <td style="font-size:12px;max-width:150px">${r.sol1}</td>
+      <td><strong>$${r.mrr}K</strong></td>
+      <td>${r.close}</td>
+      <td onclick="event.stopPropagation()">
+        <select class="ss2 ${scls(st.status)}"
+          onchange="onSC('${esc(r.company)}',this.value);this.className='ss2 '+scls(this.value)">${opts}</select>
+      </td>
+      <td style="text-align:center;color:${t>0?'var(--cyan)':'var(--muted)'};font-weight:700">${t}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── RENDER ALL ───────────────────────────────────────────────────────────────
+function renderAll() {
+  const list=getFiltered();
+  document.getElementById('ri').textContent=`${list.length} of ${RAW.length} accounts`;
+  if(curView==='cards') renderCards(list); else renderTable(list);
+  updateKPI(list); updateSidebar();
+}
+
+// ─── FILTER ───────────────────────────────────────────────────────────────────
+function setFilter(f) {
+  curFilter=f;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('filter-'+f);
+  if(btn) btn.classList.add('active');
+  renderAll();
+}
+
+// ─── VIEW ─────────────────────────────────────────────────────────────────────
+function switchView(v) {
+  curView=v;
+  document.getElementById('cg').style.display=v==='cards'?'grid':'none';
+  document.getElementById('tv').style.display=v==='table'?'block':'none';
+  document.getElementById('vb-cards').classList.toggle('active',v==='cards');
+  document.getElementById('vb-table').classList.toggle('active',v==='table');
+  renderAll();
+}
+
+// ─── DETAIL PANEL ─────────────────────────────────────────────────────────────
+function openDetail(company) {
+  const r=RAW.find(x=>x.company===company); if(!r) return;
+  curDetail=company;
+  const st=getAS(company);
+  document.getElementById('dp-co').textContent=r.company;
+  document.getElementById('dp-in').textContent=`${r.industry} · ${r.loc}`;
+  const opts=STATUSES.map(s=>`<option${s===st.status?' selected':''}>${s}</option>`).join('');
+  const touches=(st.touches||[]).map((t,i)=>`
+    <div class="te">
+      <button class="tdl" onclick="delTouch('${esc(company)}',${i})">✕</button>
+      <div class="td2">${t.date}</div>
+      <div class="tt">${esc(t.text)}</div>
+    </div>`).join('');
+  document.getElementById('dp-body').innerHTML=`
+    <div class="dpst">Contact Info</div>
+    <div class="dpr"><span class="dpi">👤</span><div><div class="dplb">Decision Maker</div><div class="dpvl">${r.dm} · ${r.title}</div></div></div>
+    <div class="dpr"><span class="dpi">✉️</span><div><div class="dplb">Email</div><div class="dpvl"><a href="mailto:${r.email}">${r.email}</a></div></div></div>
+    <div class="dpr"><span class="dpi">🔗</span><div><div class="dplb">LinkedIn</div><div class="dpvl"><a href="${r.li}" target="_blank">${r.li.replace('https://','')}</a></div></div></div>
+    <div class="dpst">Deal</div>
+    <div class="dpr"><span class="dpi">⚡</span><div><div class="dplb">Trigger Event</div><div class="dpvl">${r.trigger}</div></div></div>
+    <div class="dpr"><span class="dpi">💡</span><div><div class="dplb">Solutions</div><div class="dpvl"><div class="sols"><span class="stag">${r.sol1}</span><span class="stag">${r.sol2}</span></div></div></div></div>
+    <div class="dpr"><span class="dpi">💰</span><div><div class="dplb">MRR · Contract · Close</div><div class="dpvl"><strong style="color:var(--green)">$${r.mrr}K/mo</strong> · ${r.contract} · ${r.close}</div></div></div>
+    <div class="dpr"><span class="dpi">🎯</span><div><div class="dplb">Priority Score · Tier</div><div class="dpvl"><strong>${r.score}/100</strong> · ${tlbl(r.tier)}</div></div></div>
+    <div class="dpr"><span class="dpi">▶️</span><div><div class="dplb">Next Action</div><div class="dpvl">${r.nextAction}</div></div></div>
+    <div class="dpst">Status</div>
+    <select class="dpss" id="dp-ss" onchange="onSC('${esc(company)}',this.value);renderAll()">${opts}</select>
+    <div class="dpst">Notes</div>
+    <textarea class="nta" id="dp-notes">${esc(st.notes||'')}</textarea>
+    <div style="display:flex;align-items:center;margin-top:5px">
+      <button class="nsb" onclick="saveNotes('${esc(company)}')">Save Notes</button>
+      <span class="nsv" id="nsv">Saved ✓</span>
+    </div>
+    <div class="dpst">Touch Log <span style="font-weight:400;color:var(--muted)">(${(st.touches||[]).length} touches)</span></div>
+    <div id="tlog">${touches||'<p style="color:var(--muted);font-size:13px;margin-bottom:8px">No touches logged yet.</p>'}</div>
+    <div class="ata">
+      <textarea class="ati" id="nti" placeholder="Log a touch — email sent, call made, voicemail, meeting..."></textarea>
+      <button class="atb" onclick="addTouch('${esc(company)}')">+ Log Touch</button>
+    </div>`;
+  document.getElementById('ov').classList.add('open');
+}
+
+function closePanel(){document.getElementById('ov').classList.remove('open');curDetail=null;}
+function closeOv(e){if(e.target===document.getElementById('ov'))closePanel();}
+
+function saveNotes(company){
+  getAS(company).notes=document.getElementById('dp-notes').value;
+  saveState();
+  const el=document.getElementById('nsv'); el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',1800);
+}
+function addTouch(company){
+  const inp=document.getElementById('nti'), text=inp.value.trim(); if(!text)return;
+  const st=getAS(company); if(!st.touches)st.touches=[];
+  const d=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  st.touches.unshift({date:d,text}); saveState(); inp.value='';
+  openDetail(company); renderAll();
+}
+function delTouch(company,idx){
+  const st=getAS(company); st.touches.splice(idx,1); saveState();
+  openDetail(company); renderAll();
+}
+
+// ─── EXPORT SNAPSHOT ─────────────────────────────────────────────────────────
+// Merges current localStorage state into a new index.html download.
+// Upload that file to GitHub to update what everyone sees.
+function exportSnapshot(){
+  const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const snap=JSON.parse(JSON.stringify(SNAPSHOT_STATE));
+  Object.keys(state).forEach(k=>{ snap[k]=JSON.parse(JSON.stringify(getAS(k))); });
+  const html=document.documentElement.outerHTML
+    .replace(/const SNAPSHOT_DATE = ".*?";/,`const SNAPSHOT_DATE = "${today}";`)
+    .replace(/const SNAPSHOT_STATE = \{[\s\S]*?\};/,`const SNAPSHOT_STATE = ${JSON.stringify(snap,null,2)};`);
+  const a=document.createElement('a');
+  a.href='data:text/html;charset=utf-8,'+encodeURIComponent('<!DOCTYPE html>\n'+html);
+  a.download='index.html'; a.click();
+  alert('index.html downloaded!\n\nUpload this file to your GitHub repo to update the shared link.');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('snap-date-display').textContent = SNAPSHOT_DATE;
+loadState();
+renderAll();
+</script>
+</body>
+</html>
